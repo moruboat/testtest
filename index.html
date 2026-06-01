@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FUSMO – Korean Marine Excellence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:   #0a1628;
+      --deep:   #0d2244;
+      --teal:   #0e7490;
+      --aqua:   #22d3ee;
+      --gold:   #f0a500;
+      --light:  #e8f4f8;
+      --white:  #ffffff;
+      --muted:  #94a3b8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 4rem;
+      background: rgba(10,22,40,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(14,116,144,0.25);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 900;
+      letter-spacing: .1em;
+      color: var(--aqua);
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--light);
+      font-size: .85rem; font-weight: 500; letter-spacing: .08em;
+      text-transform: uppercase;
+      transition: color .25s;
+    }
+    .nav-links a:hover { color: var(--aqua); }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative; min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: flex-start; justify-content: center;
+      padding: 0 4rem;
+      overflow: hidden;
+    }
+
+    /* animated ocean waves */
+    .wave-wrap {
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 280px;
+      overflow: hidden; z-index: 1;
+    }
+    .wave {
+      position: absolute; bottom: 0; left: 0;
+      width: 200%; height: 100%;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%230e7490' fill-opacity='0.15' d='M0,160L60,170.7C120,181,240,203,360,197.3C480,192,600,160,720,149.3C840,139,960,149,1080,165.3C1200,181,1320,203,1380,213.3L1440,224L1440,320L0,320Z'/%3E%3C/svg%3E") repeat-x;
+      animation: waveMove 8s linear infinite;
+    }
+    .wave2 {
+      animation-duration: 12s; animation-direction: reverse; opacity: .6;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%2322d3ee' fill-opacity='0.08' d='M0,224L80,213.3C160,203,320,181,480,181.3C640,181,800,203,960,197.3C1120,192,1280,160,1360,144L1440,128L1440,320L0,320Z'/%3E%3C/svg%3E") repeat-x;
+    }
+    @keyframes waveMove { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* grid lines bg */
+    #hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(14,116,144,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14,116,144,.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: 0;
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 700px; }
+
+    .hero-eyebrow {
+      font-size: .8rem; font-weight: 500; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--aqua);
+      margin-bottom: 1.2rem;
+      opacity: 0; animation: fadeUp .8s .2s forwards;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 7vw, 6rem);
+      font-weight: 900; line-height: 1.05;
+      opacity: 0; animation: fadeUp .8s .4s forwards;
+    }
+    .hero-title span { color: var(--aqua); }
+
+    .hero-sub {
+      margin-top: 1.6rem;
+      font-size: 1.1rem; font-weight: 300; color: var(--muted);
+      line-height: 1.7; max-width: 520px;
+      opacity: 0; animation: fadeUp .8s .6s forwards;
+    }
+    .hero-cta {
+      margin-top: 2.4rem; display: flex; gap: 1rem;
+      opacity: 0; animation: fadeUp .8s .8s forwards;
+    }
+    .btn {
+      display: inline-block; padding: .85rem 2rem;
+      border-radius: 3px; font-weight: 500; font-size: .9rem;
+      letter-spacing: .06em; text-transform: uppercase;
+      text-decoration: none; transition: all .25s;
+    }
+    .btn-primary {
+      background: var(--aqua); color: var(--navy);
+    }
+    .btn-primary:hover { background: var(--gold); }
+    .btn-outline {
+      border: 1px solid rgba(34,211,238,.4); color: var(--aqua);
+    }
+    .btn-outline:hover { border-color: var(--aqua); background: rgba(34,211,238,.07); }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(28px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ── SECTION BASE ── */
+    section { position: relative; z-index: 1; padding: 6rem 4rem; }
+    .section-label {
+      font-size: .75rem; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--aqua); margin-bottom: .8rem; font-weight: 500;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem); font-weight: 700;
+      line-height: 1.2; margin-bottom: 1.2rem;
+    }
+    .section-body { color: var(--muted); font-size: 1rem; line-height: 1.8; max-width: 600px; }
+
+    /* divider */
+    .divider { height: 1px; background: linear-gradient(90deg, var(--teal), transparent); margin: 0 4rem; opacity: .35; }
+
+    /* ── ABOUT ── */
+    #about { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .about-img {
+      position: relative;
+    }
+    .about-img-box {
+      width: 100%; aspect-ratio: 4/3;
+      background: linear-gradient(135deg, var(--deep) 0%, #0a3d5c 100%);
+      border: 1px solid rgba(14,116,144,.3);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    /* SVG ship illustration */
+    .about-img-box svg { width: 80%; opacity: .7; }
+    .about-badge {
+      position: absolute; bottom: -1.5rem; right: -1.5rem;
+      background: var(--gold); color: var(--navy);
+      padding: 1.2rem 1.6rem; border-radius: 3px;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700; font-size: 1rem; text-align: center;
+      line-height: 1.3;
+    }
+    .about-badge span { display: block; font-size: 2rem; font-weight: 900; }
+    .about-stats {
+      display: flex; gap: 2.5rem; margin-top: 2.4rem;
+    }
+    .stat { border-left: 2px solid var(--teal); padding-left: 1rem; }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 900; color: var(--aqua);
+    }
+    .stat-label { font-size: .8rem; color: var(--muted); margin-top: .2rem; }
+
+    /* ── SERVICES ── */
+    #services { background: var(--deep); }
+    #services .services-header { max-width: 550px; margin-bottom: 3.5rem; }
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .service-card {
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(14,116,144,.2);
+      border-radius: 4px; padding: 2.2rem 1.8rem;
+      transition: all .3s;
+      position: relative; overflow: hidden;
+    }
+    .service-card::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 3px; height: 0; background: var(--aqua);
+      transition: height .35s;
+    }
+    .service-card:hover { transform: translateY(-4px); border-color: rgba(34,211,238,.35); }
+    .service-card:hover::before { height: 100%; }
+    .service-icon {
+      width: 48px; height: 48px; margin-bottom: 1.4rem;
+      color: var(--aqua);
+    }
+    .service-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; font-weight: 700; margin-bottom: .7rem;
+    }
+    .service-desc { font-size: .9rem; color: var(--muted); line-height: 1.7; }
+
+    /* ── PROCESS ── */
+    #process .process-grid {
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 2rem; margin-top: 3rem;
+    }
+    .process-step { text-align: center; }
+    .step-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem; font-weight: 900;
+      color: rgba(34,211,238,.18); line-height: 1;
+      margin-bottom: .5rem;
+    }
+    .step-title { font-weight: 600; font-size: .95rem; margin-bottom: .5rem; }
+    .step-desc { font-size: .85rem; color: var(--muted); line-height: 1.65; }
+
+    /* ── WHY KOREA ── */
+    #why { background: var(--deep); }
+    #why .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .why-list { list-style: none; margin-top: 2rem; }
+    .why-list li {
+      display: flex; gap: 1rem; align-items: flex-start;
+      padding: 1rem 0; border-bottom: 1px solid rgba(14,116,144,.15);
+      font-size: .95rem; line-height: 1.6;
+    }
+    .why-list li:last-child { border-bottom: none; }
+    .why-icon { color: var(--gold); flex-shrink: 0; margin-top: 2px; }
+    .why-map {
+      width: 100%; aspect-ratio: 1;
+      background: linear-gradient(135deg, #0a1e35, #082a40);
+      border: 1px solid rgba(14,116,144,.2);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif; font-size: 5rem;
+    }
+
+    /* ── CONTACT ── */
+    #contact { text-align: center; }
+    #contact .section-body { margin: 0 auto 2.5rem; text-align: center; }
+    .contact-grid {
+      display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+    .contact-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(14,116,144,.2);
+      border-radius: 4px; padding: 1.8rem 2.5rem;
+      min-width: 220px;
+    }
+    .contact-card-label { font-size: .75rem; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; margin-bottom: .5rem; }
+    .contact-card-val { font-size: 1rem; font-weight: 500; color: var(--aqua); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #060f1c;
+      padding: 2.5rem 4rem;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid rgba(14,116,144,.15);
+      font-size: .8rem; color: var(--muted);
+    }
+    footer .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; font-weight: 900; color: var(--aqua); letter-spacing: .1em;
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s, transform .7s; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { gap: 1.5rem; }
+      section { padding: 4rem 1.5rem; }
+      .divider { margin: 0 1.5rem; }
+      #about { grid-template-columns: 1fr; }
+      .services-grid { grid-template-columns: 1fr 1fr; }
+      #process .process-grid { grid-template-columns: 1fr 1fr; }
+      #why .why-grid { grid-template-columns: 1fr; }
+      .why-map { display: none; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+    @media (max-width: 560px) {
+      .services-grid { grid-template-columns: 1fr; }
+      #process .process-grid { grid-template-columns: 1fr 1fr; }
+      #hero { padding: 0 1.5rem; }
+      .hero-title { font-size: 2.8rem; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">FUSMO</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#why">Why Korea</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <p class="hero-eyebrow">Busan, Republic of Korea</p>
+    <h1 class="hero-title">Your Gateway to<br><span>Korean Marine</span><br>Excellence.</h1>
+    <p class="hero-sub">Ship repair, custom boat building, and marine trade — delivered with Korean precision, global standards, and decades of hands-on expertise.</p>
+    <div class="hero-cta">
+      <a href="#services" class="btn btn-primary">Our Services</a>
+      <a href="#contact" class="btn btn-outline">Get in Touch</a>
+    </div>
+  </div>
+  <div class="wave-wrap">
+    <div class="wave"></div>
+    <div class="wave wave2"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-img reveal">
+    <div class="about-img-box">
+      <!-- Ship SVG illustration -->
+      <svg viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="50" y="140" width="300" height="60" rx="6" fill="#0e7490" opacity=".5"/>
+        <path d="M80 140 L100 80 L160 80 L160 140Z" fill="#22d3ee" opacity=".4"/>
+        <rect x="160" y="90" width="120" height="50" rx="3" fill="#0e7490" opacity=".6"/>
+        <rect x="170" y="100" width="25" height="20" rx="2" fill="#22d3ee" opacity=".5"/>
+        <rect x="205" y="100" width="25" height="20" rx="2" fill="#22d3ee" opacity=".5"/>
+        <rect x="240" y="100" width="25" height="20" rx="2" fill="#22d3ee" opacity=".5"/>
+        <line x1="130" y1="80" x2="130" y2="40" stroke="#22d3ee" stroke-width="2" opacity=".6"/>
+        <path d="M130 40 L170 60 L130 65Z" fill="#f0a500" opacity=".7"/>
+        <path d="M50 200 Q200 180 350 200" stroke="#22d3ee" stroke-width="1.5" opacity=".3"/>
+        <path d="M30 215 Q200 195 370 215" stroke="#22d3ee" stroke-width="1" opacity=".2"/>
+      </svg>
+    </div>
+    <div class="about-badge"><span>20+</span>Years<br>Experience</div>
+  </div>
+
+  <div class="about-text reveal">
+    <p class="section-label">Who We Are</p>
+    <h2 class="section-title">Korean Marine<br>Expertise, Worldwide</h2>
+    <p class="section-body">FUSMO connects global clients with Korea's finest marine craftsmanship. Based in Busan — home to one of the world's largest port complexes — we deliver end-to-end solutions in ship repair, custom vessel fabrication, and international marine trade.<br><br>With certified professionals in hull construction and metal coating, we meet both commercial and private client needs with rigorous quality standards.</p>
+    <div class="about-stats">
+      <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Vessels Repaired</div></div>
+      <div class="stat"><div class="stat-num">30+</div><div class="stat-label">Boats Built</div></div>
+      <div class="stat"><div class="stat-num">15+</div><div class="stat-label">Trade Partners</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header reveal">
+    <p class="section-label">What We Do</p>
+    <h2 class="section-title">Comprehensive Marine Solutions</h2>
+  </div>
+  <div class="services-grid">
+
+    <div class="service-card reveal">
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M8 36l4-16h24l4 16H8z"/><path d="M16 20V12h16v8"/><path d="M12 36v4"/><path d="M36 36v4"/><circle cx="24" cy="14" r="2"/>
+      </svg>
+      <div class="service-title">Ship Repair</div>
+      <div class="service-desc">Hull maintenance, structural repairs, mechanical overhauls, and anti-corrosion treatment — executed to international classification standards.</div>
+    </div>
+
+    <div class="service-card reveal">
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M6 38l6-20h24l6 20H6z"/><path d="M18 18V8h12v10"/><path d="M14 28h20"/><path d="M10 33h28"/>
+      </svg>
+      <div class="service-title">Custom Boat Building</div>
+      <div class="service-desc">From concept to launch — we fabricate custom vessels tailored to client specifications, using certified hull construction methods and quality materials.</div>
+    </div>
+
+    <div class="service-card reveal">
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="6" y="12" width="36" height="26" rx="3"/><path d="M16 12V8"/><path d="M32 12V8"/><path d="M6 22h36"/><path d="M16 30h4"/><path d="M24 30h8"/>
+      </svg>
+      <div class="service-title">Marine Trade</div>
+      <div class="service-desc">Import/export of marine equipment, parts, and vessels. Leveraging Korea's supply chain advantages and our established global partner network.</div>
+    </div>
+
+    <div class="service-card reveal">
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="24" cy="24" r="16"/><path d="M24 8v32"/><path d="M8 24h32"/><path d="M12 14c6 4 18 4 24 0"/><path d="M12 34c6-4 18-4 24 0"/>
+      </svg>
+      <div class="service-title">Global Sourcing</div>
+      <div class="service-desc">Access Korean marine suppliers, yards, and manufacturers at competitive prices — with FUSMO acting as your trusted local intermediary.</div>
+    </div>
+
+    <div class="service-card reveal">
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10 38V20l14-12 14 12v18"/><rect x="18" y="28" width="12" height="10"/><path d="M24 20v8"/>
+      </svg>
+      <div class="service-title">Surface Coating</div>
+      <div class="service-desc">Professional metal coating and anti-fouling paint services certified by our qualified metal coating technicians — extending vessel life significantly.</div>
+    </div>
+
+    <div class="service-card reveal">
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M24 6l4 12h12l-10 8 4 12-10-8-10 8 4-12L8 18h12z"/>
+      </svg>
+      <div class="service-title">Project Consulting</div>
+      <div class="service-desc">Technical consulting for marine construction and repair projects — backed by certified expertise in hull engineering and trade credit assessment.</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="reveal">
+    <p class="section-label">How We Work</p>
+    <h2 class="section-title">Simple. Transparent. Reliable.</h2>
+  </div>
+  <div class="process-grid">
+    <div class="process-step reveal">
+      <div class="step-num">01</div>
+      <div class="step-title">Initial Inquiry</div>
+      <div class="step-desc">Contact us with your vessel details, requirements, or trade inquiry. We respond within 24 hours.</div>
+    </div>
+    <div class="process-step reveal">
+      <div class="step-num">02</div>
+      <div class="step-title">Assessment & Quote</div>
+      <div class="step-desc">Our team evaluates the scope and delivers a detailed, competitive proposal with timeline and cost breakdown.</div>
+    </div>
+    <div class="process-step reveal">
+      <div class="step-num">03</div>
+      <div class="step-title">Execution</div>
+      <div class="step-desc">Certified technicians carry out the work in Busan's world-class facilities with real-time progress updates.</div>
+    </div>
+    <div class="process-step reveal">
+      <div class="step-num">04</div>
+      <div class="step-title">Delivery & Support</div>
+      <div class="step-desc">Final inspection, handover documentation, and continued after-sales support for complete peace of mind.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WHY KOREA -->
+<section id="why">
+  <div class="why-grid">
+    <div class="reveal">
+      <p class="section-label">Why Korea</p>
+      <h2 class="section-title">The World's Marine<br>Powerhouse</h2>
+      <ul class="why-list">
+        <li><span class="why-icon">◆</span><div><strong>World's #1 Shipbuilding Nation</strong> — Korea leads global ship production, ensuring access to the best yards, parts, and talent.</div></li>
+        <li><span class="why-icon">◆</span><div><strong>Busan Port Advantage</strong> — One of the busiest ports on earth, offering unparalleled logistics and turnaround efficiency.</div></li>
+        <li><span class="why-icon">◆</span><div><strong>Certified Professionals</strong> — Our team holds national certifications in hull construction and marine coatings.</div></li>
+        <li><span class="why-icon">◆</span><div><strong>Cost-Competitive Quality</strong> — Korean marine services deliver first-world quality at highly competitive global prices.</div></li>
+        <li><span class="why-icon">◆</span><div><strong>English-Capable Team</strong> — Seamless communication with international clients; no language barrier in your project journey.</div></li>
+      </ul>
+    </div>
+    <div class="why-map reveal">🇰🇷</div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="reveal">
+    <p class="section-label">Get in Touch</p>
+    <h2 class="section-title">Ready to Start Your<br>Marine Project?</h2>
+    <p class="section-body">Whether you need ship repair, a custom build, or marine trade services — our team in Busan is ready to assist. Reach out and we'll get back to you within 24 hours.</p>
+  </div>
+  <div class="contact-grid reveal">
+    <div class="contact-card">
+      <div class="contact-card-label">Email</div>
+      <div class="contact-card-val">info@fusmo.com</div>
+    </div>
+    <div class="contact-card">
+      <div class="contact-card-label">Location</div>
+      <div class="contact-card-val">Busan, South Korea</div>
+    </div>
+    <div class="contact-card">
+      <div class="contact-card-label">Response Time</div>
+      <div class="contact-card-val">Within 24 Hours</div>
+    </div>
+  </div>
+  <div style="margin-top:2.5rem" class="reveal">
+    <a href="mailto:info@fusmo.com" class="btn btn-primary">Send an Inquiry</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">FUSMO</div>
+  <div>© 2025 FUSMO. Your Gateway to Korean Marine Excellence.</div>
+  <div>Busan, Republic of Korea</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  els.forEach(el => io.observe(el));
+</script>
+</body>
+</html>
